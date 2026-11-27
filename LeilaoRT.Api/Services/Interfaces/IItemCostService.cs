@@ -6,8 +6,8 @@ namespace LeilaoRT.Api.Services.Interfaces
 {
     public interface IItemCostService
     {
-        CreateItemCostResult Create(int itemId, CreateItemCostRequest request);
-        ItemCost? GetById(int id);
-        List<ItemCost> GetByItemId(int itemId);
+        Task<CreateItemCostsResult> Create(int itemId, CreateItemCostRequest request);
+        Task<ItemCost?> GetById(int id);
+        Task<GetItemCostsResult> GetByItemId(int itemId);
     }
 }

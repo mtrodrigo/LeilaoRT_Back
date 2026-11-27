@@ -6,10 +6,10 @@ namespace LeilaoRT.Api.Services.Interfaces
 {
     public interface IItemService
     {
-        CreateItemResult Create(CreateItemRequest request);
-        Item? GetById(int id);
-        List<Item> GetAll();
-        UpdateItemResult Update(int id, UpdateItemRequest request);
-        bool Delete(int id);
+        Task<CreateItemResult> Create(CreateItemRequest request);
+        Task<Item?> GetById(int id);
+        Task<List<Item>> GetAll();
+        Task<UpdateItemResult> Update(int id, UpdateItemRequest request);
+        Task<bool> Delete(int id);
     }
 }

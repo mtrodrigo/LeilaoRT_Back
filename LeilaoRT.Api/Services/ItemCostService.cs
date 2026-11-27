@@ -16,41 +16,42 @@ namespace LeilaoRT.Api.Services
             _context = context;
         }
 
-        public CreateItemCostResult Create(int itemId, CreateItemCostRequest request)
+        public async Task<CreateItemCostsResult> Create(int itemId, CreateItemCostRequest request)
         {
-            Item? item = _context.Items
-                .FirstOrDefault(i => i.Id == itemId);
+            Item? item = await _context.Items
+                .FirstOrDefaultAsync(i => i.Id == itemId);
             if (item == null)
             {
-                return CreateItemCostResult.CreateFailure(CreateItemCostError.ItemNotFound);
+                return CreateItemCostsResult.CreateFailure(CreateItemCostError.ItemNotFound);
             }
             ItemCost itemCost = new ItemCost(request.Description,
                                              request.Amount,
                                              request.Nature,
                                              item);
-            try
-            {
-                _context.Costs.Add(itemCost);
-                _context.SaveChanges();
-            }
-            catch (DbUpdateException ex)
-            {
-                throw new Exception(ex.InnerException?.Message ?? ex.Message);
-            }
-            return CreateItemCostResult.CreateSuccess(itemCost);
+            _context.Costs.Add(itemCost);
+            await _context.SaveChangesAsync();
+           
+            return CreateItemCostsResult.CreateSuccess(itemCost);
         }
 
-        public ItemCost? GetById(int id)
+        public async Task<ItemCost?> GetById(int id)
         {
-            return _context.Costs
-                .FirstOrDefault(c => c.Id == id);
+            return await _context.Costs
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
-        public List<ItemCost> GetByItemId(int itemId)
+        public async Task<GetItemCostsResult> GetByItemId(int itemId)
         {
-            return _context.Costs
+            bool itemExists = await _context.Items
+                .AnyAsync(i => i.Id == itemId);
+            if(!itemExists)
+            {
+                return GetItemCostsResult.CreateFailure(GetItemCostsError.ItemNotFound);
+            }
+            List<ItemCost> costs = await _context.Costs
                 .Where(c => c.ItemId == itemId)
-                .ToList();
+                .ToListAsync();
+            return GetItemCostsResult.CreateSuccess(costs);
         }
     }
 }

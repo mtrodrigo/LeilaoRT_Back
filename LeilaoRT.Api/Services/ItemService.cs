@@ -18,22 +18,22 @@ namespace LeilaoRT.Api.Services
             _context = context;
         }
 
-        public CreateItemResult Create(CreateItemRequest request)
+        public async Task<CreateItemResult> Create(CreateItemRequest request)
         {
-            Auction? auction = _context.Auctions
-                .FirstOrDefault(auction => auction.Id == request.AuctionId);
+            Auction? auction = await _context.Auctions
+                .FirstOrDefaultAsync(auction => auction.Id == request.AuctionId);
             if (auction == null)
             {
                 return CreateItemResult.CreateFailure(CreateItemError.AuctionNotFound);
             }
-            Category? category = _context.Categories
-                .FirstOrDefault(category => category.Id == request.CategoryId);
+            Category? category = await _context.Categories
+                .FirstOrDefaultAsync(category => category.Id == request.CategoryId);
             if (category == null)
             {
                 return CreateItemResult.CreateFailure(CreateItemError.CategoryNotFound);
             }
-            bool lotAlreadyExists = _context.Items
-                .Any(item => item.AuctionId == request.AuctionId && item.LotNumber == request.LotNumber);
+            bool lotAlreadyExists = await _context.Items
+                .AnyAsync(item => item.AuctionId == request.AuctionId && item.LotNumber == request.LotNumber);
             if (lotAlreadyExists)
             {
                 return CreateItemResult.CreateFailure(CreateItemError.DuplicateLot);
@@ -50,60 +50,54 @@ namespace LeilaoRT.Api.Services
                                  category,
                                  location,
                                  auction);
-            try
-            {
-                _context.Items.Add(item);
-                _context.SaveChanges();
-            }
-            catch (DbUpdateException ex)
-            {
-                throw new Exception(ex.InnerException?.Message ?? ex.Message);
-            }
-
+            
+            _context.Items.Add(item);
+            await _context.SaveChangesAsync();
+            
             return CreateItemResult.CreateSuccess(item);
         }
 
-        public Item? GetById(int id)
+        public async Task<Item?> GetById(int id)
         {
-            return _context.Items
+            return await _context.Items
                 .Include(a => a.Auction)
                 .Include(a => a.Category)
                 .Include(a => a.Location)
                 .Include(a => a.Costs)
-                .FirstOrDefault(item => item.Id == id);
+                .FirstOrDefaultAsync(item => item.Id == id);
         }
 
-        public List<Item> GetAll()
+        public async Task<List<Item>> GetAll()
         {
-            return _context.Items
+            return await _context.Items
                 .Include(a => a.Auction)
                 .Include(a => a.Category)
                 .Include(a => a.Location)
                 .Include(a => a.Costs)
-                .ToList();
+                .ToListAsync();
         }
 
-        public UpdateItemResult Update(int id, UpdateItemRequest request)
+        public async Task<UpdateItemResult> Update(int id, UpdateItemRequest request)
         {
-            Item? item = GetById(id);
+            Item? item = await GetById(id);
             if (item == null)
             {
                 return UpdateItemResult.CreateFailure(UpdateItemError.ItemNotFound);
             }
-            Auction? auction = _context.Auctions
-                .FirstOrDefault(auction => auction.Id == request.AuctionId);
+            Auction? auction = await _context.Auctions
+                .FirstOrDefaultAsync(auction => auction.Id == request.AuctionId);
             if (auction == null)
             {
                 return UpdateItemResult.CreateFailure(UpdateItemError.AuctionNotFound);
             }
-            Category? category = _context.Categories
-                .FirstOrDefault(category => category.Id == request.CategoryId);
+            Category? category = await _context.Categories
+                .FirstOrDefaultAsync(category => category.Id == request.CategoryId);
             if (category == null)
             {
                 return UpdateItemResult.CreateFailure(UpdateItemError.CategoryNotFound);
             }
-            bool lotAlreadyExists = _context.Items
-                .Any(item => item.Id != id &&
+            bool lotAlreadyExists = await _context.Items
+                .AnyAsync(item => item.Id != id &&
                      item.AuctionId == request.AuctionId &&
                      item.LotNumber == request.LotNumber);
             if (lotAlreadyExists)
@@ -122,28 +116,21 @@ namespace LeilaoRT.Api.Services
             item.AuctionId = request.AuctionId;
             item.Location = location;
 
-            try
-            {
-                _context.SaveChanges();
-            }
-            catch (DbUpdateException ex)
-            {
-                throw new Exception(ex.InnerException?.Message ?? ex.Message);
-            }
-
+            await _context.SaveChangesAsync();
+            
             return UpdateItemResult.CreateSuccess(item);
         }
 
-        public bool Delete(int id)
+        public async Task<bool> Delete(int id)
         {
-            Item? item = _context.Items
-                .FirstOrDefault(item => item.Id == id);
+            Item? item = await _context.Items
+                .FirstOrDefaultAsync(item => item.Id == id);
             if (item == null)
             {
                 return false;
             }
             _context.Items.Remove(item);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return true;
         }
     }

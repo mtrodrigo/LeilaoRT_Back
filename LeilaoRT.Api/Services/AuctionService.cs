@@ -16,29 +16,33 @@ namespace LeilaoRT.Api.Services
             _context = context;
         }
 
-        public List<Auction> GetAll()
+        public async Task<List<Auction>> GetAll()
         {
-            return _context.Auctions
+            return await _context.Auctions
                 .Include(a => a.Location)
                 .Include(a => a.Items)
                     .ThenInclude(a => a.Category)
                 .Include(a => a.Items)
                     .ThenInclude(a => a.Location)
-                .ToList();
+                .Include(a => a.Items)
+                    .ThenInclude(a => a.Costs)
+                .ToListAsync();
         }
 
-        public Auction? GetById(int id)
+        public async Task<Auction?> GetById(int id)
         {
-            return _context.Auctions
+            return await _context.Auctions
                 .Include(a => a.Location)
                 .Include(a => a.Items)
                     .ThenInclude (a => a.Category)
                 .Include(a => a.Items)
                     .ThenInclude(a => a.Location)
-                .FirstOrDefault(auction =>  auction.Id == id);
+                .Include(a => a.Items)
+                    .ThenInclude(a => a.Costs)
+                .FirstOrDefaultAsync(auction =>  auction.Id == id);
         }
 
-        public Auction Create(CreateAuctionRequest request)
+        public async Task<Auction> Create(CreateAuctionRequest request)
         {
             Location location = new Location(request.StateCode, request.CityName);
 
@@ -47,14 +51,15 @@ namespace LeilaoRT.Api.Services
                                           request.AuctionDate,
                                           location);
             _context.Auctions.Add(auction);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return auction;
         }
 
-        public Auction Update(int id, UpdateAuctionRequest request)
+        public async Task<Auction?> Update(int id, UpdateAuctionRequest request)
         {
-            Auction? auction = _context.Auctions.FirstOrDefault(auction => auction.Id == id);
+            Auction? auction = await _context.Auctions
+                .FirstOrDefaultAsync(auction => auction.Id == id);
             if (auction == null)
             {
                 return null;
@@ -65,19 +70,20 @@ namespace LeilaoRT.Api.Services
             auction.Location = new Location(request.StateCode,
                                             request.CityName);
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return auction;
         }
 
-        public bool Delete(int id)
+        public async Task<bool> Delete(int id)
         {
-            Auction? auction = _context.Auctions.FirstOrDefault(auction => auction.Id == id);
+            Auction? auction = await _context.Auctions
+                .FirstOrDefaultAsync(auction => auction.Id == id);
             if (auction == null)
             {
                 return false;
             }
             _context.Auctions.Remove(auction);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return true;
         }
     }

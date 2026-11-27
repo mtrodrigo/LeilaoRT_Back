@@ -3,19 +3,19 @@ using LeilaoRT.Domain.Enums;
 
 namespace LeilaoRT.Api.Services.Results
 {
-    public class CreateItemCostResult
+    public class CreateItemCostsResult
     {
         public bool Success { get; private set; }
         public ItemCost? ItemCost { get; private set; }
         public CreateItemCostError Error { get; private set; }
 
-        public static CreateItemCostResult CreateSuccess(ItemCost itemCost)
+        public static CreateItemCostsResult CreateSuccess(ItemCost itemCost)
         {
             if (itemCost == null)
             {
                 throw new ArgumentNullException(nameof(itemCost));
             }
-            return new CreateItemCostResult
+            return new CreateItemCostsResult
             {
                 Success = true,
                 ItemCost = itemCost,
@@ -23,13 +23,13 @@ namespace LeilaoRT.Api.Services.Results
             };
         }
 
-        public static CreateItemCostResult CreateFailure(CreateItemCostError error)
+        public static CreateItemCostsResult CreateFailure(CreateItemCostError error)
         {
             if (error == CreateItemCostError.None)
             {
                 throw new ArgumentException(nameof(error));
             }
-            return new CreateItemCostResult
+            return new CreateItemCostsResult
             {
                 Success = false,
                 ItemCost = null,
