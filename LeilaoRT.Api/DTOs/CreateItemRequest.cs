@@ -14,7 +14,7 @@ namespace LeilaoRT.Api.DTOs
         public int LotNumber { get; set; }
 
         [Required, StringLength(120)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         [Range(typeof(decimal), "0", "9999999999999999")]
         public decimal ReferenceValue { get; set; }
@@ -26,9 +26,9 @@ namespace LeilaoRT.Api.DTOs
         public decimal PurchaseValue { get; set; }
 
         [Required, StringLength(2, MinimumLength = 2)]
-        public string StateCode { get; set; }
+        public string StateCode { get; set; } = string.Empty;
 
         [Required, StringLength(120)]
-        public string CityName { get; set; }
+        public string CityName { get; set; } = string.Empty;
     }
 }

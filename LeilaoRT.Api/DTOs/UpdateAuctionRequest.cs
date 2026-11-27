@@ -6,20 +6,20 @@ namespace LeilaoRT.Api.DTOs
     {
         [Required]
         [StringLength(120)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         [Required]
         [StringLength(120)]
-        public string Organizer { get; set; }
+        public string Organizer { get; set; } = string.Empty;
 
         public DateTime AuctionDate { get; set; }
 
         [Required]
         [StringLength(2, MinimumLength = 2)]
-        public string StateCode { get; set; }
+        public string StateCode { get; set; } = string.Empty;
 
         [Required]
         [StringLength (120)]
-        public string CityName { get; set; }
+        public string CityName { get; set; } = string.Empty;
     }
 }

@@ -6,11 +6,11 @@ namespace LeilaoRT.Domain.Entities
     public class Auction
     {
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Organizer { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Organizer { get; set; } = string.Empty;
         public DateTime AuctionDate { get; set; }
         public AuctionStatus Status { get; set; }
-        public Location Location { get; set; }
+        public Location Location { get; set; } = new Location();
         public List<Item> Items { get; set; } = new();
 
         public Auction() { }

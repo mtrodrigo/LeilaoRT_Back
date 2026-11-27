@@ -5,11 +5,11 @@ namespace LeilaoRT.Domain.Entities
     public class ItemCost
     {
         public int Id { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public CostNature Nature { get; set; }
         public  int ItemId { get; set; }
-        public Item Item { get; set; }
+        public Item Item { get; set; } = new Item();
 
         public ItemCost() { }
 

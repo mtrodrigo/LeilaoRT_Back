@@ -3,8 +3,8 @@
     public class Location
     {
         public int Id { get; set; }
-        public string StateCode { get; set; }
-        public string CityName { get; set; }
+        public string StateCode { get; set; } = string.Empty;
+        public string CityName { get; set; } = string.Empty;
 
         public Location() { }
 

@@ -7,16 +7,16 @@ namespace LeilaoRT.Domain.Entities
     {
         public int Id { get; set; }
         public int LotNumber { get; set; }
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
         public decimal ReferenceValue { get; set; }
         public decimal EstimatedSaleValue { get; set; }
         public decimal PurchaseValue { get; set; }
-        public Category Category { get; set; }
-        public Location Location { get; set; }
+        public Category Category { get; set; } = new Category();
+        public Location Location { get; set; } = new Location();
         public ItemStatus Status { get; set; }
         public List<ItemCost> Costs { get; set; } = new();
         public int AuctionId { get; set; }
-        public Auction Auction { get; set; }
+        public Auction Auction { get; set; } = new Auction();
 
         public Item(){ }
 

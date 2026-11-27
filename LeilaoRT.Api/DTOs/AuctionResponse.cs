@@ -6,12 +6,12 @@ namespace LeilaoRT.Api.DTOs
     public class AuctionResponse
     {
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Organizer { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Organizer { get; set; } = string.Empty;
         public DateTime AuctionDate { get; set; }
-        public string Status { get; set; }
-        public string StateCode { get; set; }
-        public string CityName { get; set; }
-        public List<ItemResponse> Items { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string StateCode { get; set; } = string.Empty;
+        public string CityName { get; set; } = string.Empty;
+        public List<ItemResponse> Items { get; set; } = new List<ItemResponse>();
     }
 }
