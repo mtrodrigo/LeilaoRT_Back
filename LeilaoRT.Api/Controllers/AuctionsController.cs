@@ -18,55 +18,68 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            List<AuctionResponse> response = _auctionService.GetAll()
+            List<Auction> auction = await _auctionService.GetAll();
+            List<AuctionResponse> response = auction
                 .Select(a => AuctionMapper.ToResponse(a))
                 .ToList();
             return Ok(response);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            Auction? auction = _auctionService.GetById(id);
+            Auction? auction = await _auctionService.GetById(id);
 
             if (auction == null)
             {
-                return NotFound();
+                return NotFound( new ErrorResponse 
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Message = "Auction not found"
+                });
             }
             return Ok(AuctionMapper.ToResponse(auction));
         }
 
         [HttpPost]
-        public IActionResult Create(CreateAuctionRequest request)
+        public async Task<IActionResult> Create(CreateAuctionRequest request)
         {
-            Auction auction = _auctionService.Create(request);
+            Auction auction = await _auctionService.Create(request);
             return CreatedAtAction(nameof(GetById),
                                    new { id = auction.Id },
                                    AuctionMapper.ToResponse(auction));
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update(int id, UpdateAuctionRequest request)
+        public async Task<IActionResult> Update(int id, UpdateAuctionRequest request)
         {
-            Auction? auction = _auctionService.Update(id, request);
+            Auction? auction = await _auctionService.Update(id, request);
             if (auction == null)
             {
-                return NotFound();
+                return NotFound( new ErrorResponse
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Message = "Auction not found"
+                });
             }
             return Ok(AuctionMapper.ToResponse(auction));
         }
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            bool deleted = _auctionService.Delete(id);
+            bool deleted = await _auctionService.Delete(id);
             if (deleted)
             {
                 return NoContent();
             }
-            return NotFound();
+            return NotFound(new ErrorResponse 
+            { 
+                StatusCode = StatusCodes.Status404NotFound,
+                Message = "Auction not found" 
+            });
         }
     }
 }

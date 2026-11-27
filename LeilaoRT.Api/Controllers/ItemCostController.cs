@@ -19,24 +19,37 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPost("{itemId}/costs")]
-        public IActionResult Create(int itemId, CreateItemCostRequest request)
+        public async Task<IActionResult> Create(int itemId, CreateItemCostRequest request)
         {
-            CreateItemCostResult result = _itemCostService.Create(itemId, request);
+            CreateItemCostsResult result = await _itemCostService.Create(itemId, request);
 
             if (!result.Success)
             {
                 switch(result.Error)
                 {
                     case CreateItemCostError.ItemNotFound:
-                        return NotFound("Item not found");
+                        return NotFound(new ErrorResponse 
+                            {
+                                StatusCode = StatusCodes.Status404NotFound,
+                                Message = "Item not found"
+                            });
                     default:
-                        return BadRequest("Unexpected error while creating the item cost.");
+                        return BadRequest(new ErrorResponse 
+                            {
+                                StatusCode = StatusCodes.Status500InternalServerError,
+                                Message = "Unexpected error while creating the item cost."
+                            });
                 }
             }
 
             if (result.ItemCost == null)
             {
-                return StatusCode(500, "Unexpected error while creating the item cost.");
+                return StatusCode(StatusCodes.Status500InternalServerError, 
+                                  new ErrorResponse 
+                                    {
+                                        StatusCode = StatusCodes.Status500InternalServerError,
+                                        Message = "Unexpected error while creating the item cost."
+                                    });
             }
 
             ItemCost itemCost = result.ItemCost;
@@ -47,21 +60,34 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            ItemCost? itemCost = _itemCostService.GetById(id);
+            ItemCost? itemCost = await _itemCostService.GetById(id);
             if (itemCost == null)
             {
-                return NotFound();
+                return NotFound( new ErrorResponse 
+                    {
+                        StatusCode = StatusCodes.Status404NotFound,
+                        Message = "Item cost not found"
+                    });
             }
 
             return Ok(ItemCostMapper.ToResponse(itemCost));
         }
 
         [HttpGet("item/{itemId}")]
-        public IActionResult GetByItemId(int itemId)
+        public async Task<IActionResult> GetByItemId(int itemId)
         {
-            List<ItemCostResponse> response = _itemCostService.GetByItemId(itemId)
+            GetItemCostsResult result = await _itemCostService.GetByItemId(itemId);
+            if (!result.Success)
+            {
+                return NotFound(new ErrorResponse
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Message = "Item not found"
+                });
+            }
+            List<ItemCostResponse> response = result.Costs
                 .Select(itemCost => ItemCostMapper.ToResponse(itemCost))
                 .ToList();
             return Ok(response);
