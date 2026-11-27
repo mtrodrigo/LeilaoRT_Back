@@ -6,6 +6,7 @@ using LeilaoRT.Domain.Entities;
 using LeilaoRT.Domain.ValueObjects;
 using LeilaoRT.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace LeilaoRT.Api.Services
 {
@@ -16,6 +17,21 @@ namespace LeilaoRT.Api.Services
         public ItemService(AppDbContext context)
         {
             _context = context;
+        }
+
+        private static bool IsDuplicateLotViolation(DbUpdateException ex)
+        {
+            if (ex.InnerException is SqlException sqlException)
+            {
+                bool isUniqueViolation =
+                    sqlException.Number == 2601 ||
+                    sqlException.Number == 2627;
+                bool isDuplicateLotIndex =
+                sqlException.Message.Contains("IX_Item_AuctionId_LotNumber");
+
+                return isUniqueViolation && isDuplicateLotIndex;
+            }
+            return false;
         }
 
         public async Task<CreateItemResult> Create(CreateItemRequest request)
@@ -51,8 +67,19 @@ namespace LeilaoRT.Api.Services
                                  location,
                                  auction);
             
-            _context.Items.Add(item);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Items.Add(item);
+                await _context.SaveChangesAsync();
+            }
+            catch(DbUpdateException ex)
+            {
+                if (IsDuplicateLotViolation(ex))
+                {
+                    return CreateItemResult.CreateFailure(CreateItemError.DuplicateLot);
+                }
+                throw;
+            }
             
             return CreateItemResult.CreateSuccess(item);
         }
@@ -116,8 +143,19 @@ namespace LeilaoRT.Api.Services
             item.AuctionId = request.AuctionId;
             item.Location = location;
 
-            await _context.SaveChangesAsync();
-            
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                if (IsDuplicateLotViolation(ex))
+                {
+                    return UpdateItemResult.CreateFailure(UpdateItemError.DuplicateLot);
+                }
+                throw;
+            }
+
             return UpdateItemResult.CreateSuccess(item);
         }
 
