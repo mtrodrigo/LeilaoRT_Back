@@ -7,6 +7,7 @@ using LeilaoRT.Domain.ValueObjects;
 using LeilaoRT.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
+using LeilaoRT.Api.Helpers;
 
 namespace LeilaoRT.Api.Services
 {
@@ -17,21 +18,6 @@ namespace LeilaoRT.Api.Services
         public ItemService(AppDbContext context)
         {
             _context = context;
-        }
-
-        private static bool IsDuplicateLotViolation(DbUpdateException ex)
-        {
-            if (ex.InnerException is SqlException sqlException)
-            {
-                bool isUniqueViolation =
-                    sqlException.Number == 2601 ||
-                    sqlException.Number == 2627;
-                bool isDuplicateLotIndex =
-                sqlException.Message.Contains("IX_Item_AuctionId_LotNumber");
-
-                return isUniqueViolation && isDuplicateLotIndex;
-            }
-            return false;
         }
 
         public async Task<CreateItemResult> Create(CreateItemRequest request)
@@ -74,7 +60,7 @@ namespace LeilaoRT.Api.Services
             }
             catch(DbUpdateException ex)
             {
-                if (IsDuplicateLotViolation(ex))
+                if (SqlExceptionHelper.IsUniqueConstraintViolation(ex, "IX_Item_AuctionId_LotNumber"))
                 {
                     return CreateItemResult.CreateFailure(CreateItemError.DuplicateLot);
                 }
@@ -149,7 +135,7 @@ namespace LeilaoRT.Api.Services
             }
             catch (DbUpdateException ex)
             {
-                if (IsDuplicateLotViolation(ex))
+                if (SqlExceptionHelper.IsUniqueConstraintViolation(ex, "IX_Item_AuctionId_LotNumber"))
                 {
                     return UpdateItemResult.CreateFailure(UpdateItemError.DuplicateLot);
                 }

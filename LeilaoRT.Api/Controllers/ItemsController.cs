@@ -4,12 +4,14 @@ using LeilaoRT.Api.Services.Interfaces;
 using LeilaoRT.Api.Services.Results;
 using LeilaoRT.Domain.Entities;
 using LeilaoRT.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeilaoRT.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class ItemsController : ControllerBase
     {
         private readonly IItemService _itemService;
@@ -19,8 +21,8 @@ namespace LeilaoRT.Api.Controllers
             _itemService = itemService;
         }
 
-
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CreateItemRequest request)
         {
             CreateItemResult result = await _itemService.Create(request);
@@ -48,11 +50,12 @@ namespace LeilaoRT.Api.Controllers
                             StatusCode = StatusCodes.Status409Conflict
                         });
                     default:
-                        return BadRequest(new ErrorResponse
-                        {
-                            Message = "Unexpected error while creating the item.",
-                            StatusCode = StatusCodes.Status500InternalServerError
-                        });
+                        return StatusCode(StatusCodes.Status500InternalServerError,
+                            new ErrorResponse
+                            {
+                                Message = "Unexpected error while creating the item.",
+                                StatusCode = StatusCodes.Status500InternalServerError
+                            });
                 }
             }
             if (result.Item == null)
@@ -100,6 +103,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, UpdateItemRequest request)
         {
             UpdateItemResult result = await _itemService.Update(id, request);
@@ -133,11 +137,12 @@ namespace LeilaoRT.Api.Controllers
                             StatusCode = StatusCodes.Status409Conflict
                         });
                     default:
-                        return BadRequest(new ErrorResponse
-                        {
-                            Message = "Unexpected error while updating the item.",
-                            StatusCode = StatusCodes.Status400BadRequest
-                        });
+                        return StatusCode(StatusCodes.Status500InternalServerError,
+                            new ErrorResponse
+                            {
+                                Message = "Unexpected error while updating the item.",
+                                StatusCode = StatusCodes.Status400BadRequest
+                            });
                 }
             }
             if (result.Item == null)
@@ -156,13 +161,13 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             bool deleted = await _itemService.Delete(id);
             if (deleted)
-            {
-                return NoContent();
-            }
+                 return NoContent();
+       
             return NotFound(new ErrorResponse
                 {
                     StatusCode = StatusCodes.Status404NotFound,

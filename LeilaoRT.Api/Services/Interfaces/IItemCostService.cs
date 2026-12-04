@@ -9,5 +9,6 @@ namespace LeilaoRT.Api.Services.Interfaces
         Task<CreateItemCostsResult> Create(int itemId, CreateItemCostRequest request);
         Task<ItemCost?> GetById(int id);
         Task<GetItemCostsResult> GetByItemId(int itemId);
+        Task<bool> Delete(int id);
     }
 }

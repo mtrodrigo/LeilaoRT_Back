@@ -3,11 +3,13 @@ using LeilaoRT.Domain.Entities;
 using LeilaoRT.Api.DTOs;
 using LeilaoRT.Api.Mappers;
 using LeilaoRT.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LeilaoRT.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class AuctionsController : ControllerBase
     {
         private readonly IAuctionService _auctionService;
@@ -44,6 +46,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CreateAuctionRequest request)
         {
             Auction auction = await _auctionService.Create(request);
@@ -53,6 +56,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, UpdateAuctionRequest request)
         {
             Auction? auction = await _auctionService.Update(id, request);
@@ -68,6 +72,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             bool deleted = await _auctionService.Delete(id);

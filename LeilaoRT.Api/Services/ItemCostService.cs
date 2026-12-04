@@ -53,5 +53,18 @@ namespace LeilaoRT.Api.Services
                 .ToListAsync();
             return GetItemCostsResult.CreateSuccess(costs);
         }
+
+        public async Task<bool> Delete(int id)
+        {
+            ItemCost? itemCost = await _context.Costs
+                .FirstOrDefaultAsync(i => i.Id == id);
+            if (itemCost == null)
+            {
+                return false;
+            }
+            _context.Costs.Remove(itemCost);
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }
