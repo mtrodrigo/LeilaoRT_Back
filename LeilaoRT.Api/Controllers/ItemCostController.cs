@@ -4,12 +4,14 @@ using LeilaoRT.Api.Services.Interfaces;
 using LeilaoRT.Api.Services.Results;
 using LeilaoRT.Domain.Entities;
 using LeilaoRT.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeilaoRT.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class ItemCostController : ControllerBase
     {
         private readonly IItemCostService _itemCostService;
@@ -19,6 +21,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPost("{itemId}/costs")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(int itemId, CreateItemCostRequest request)
         {
             CreateItemCostsResult result = await _itemCostService.Create(itemId, request);
@@ -91,6 +94,21 @@ namespace LeilaoRT.Api.Controllers
                 .Select(itemCost => ItemCostMapper.ToResponse(itemCost))
                 .ToList();
             return Ok(response);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            bool deleted = await _itemCostService.Delete(id);
+            if (deleted)
+                return NoContent();
+            return NotFound(new ErrorResponse
+            {
+                StatusCode = StatusCodes.Status404NotFound,
+                Message = "Cost not found"
+            });
+
         }
     }
 }
