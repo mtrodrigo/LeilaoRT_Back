@@ -4,6 +4,7 @@ using LeilaoRT.Api.Services.Interfaces;
 using LeilaoRT.Api.Services.Results;
 using LeilaoRT.Domain.Entities;
 using LeilaoRT.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeilaoRT.Api.Controllers
@@ -21,6 +22,7 @@ namespace LeilaoRT.Api.Controllers
         }
 
         [HttpPost("register")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Register(RegisterRequest request)
         { 
             RegisterResult result = await _authService.Register(request);

@@ -74,6 +74,37 @@ namespace LeilaoRT.Api
 
                         ClockSkew = TimeSpan.Zero
                     };
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnChallenge = async context =>
+                        {
+                            context.HandleResponse();
+
+                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            context.Response.ContentType = "application/json";
+
+                            ErrorResponse response = new ErrorResponse
+                            {
+                                StatusCode = StatusCodes.Status401Unauthorized,
+                                Message = "Unauthorized"
+                            };
+                            
+                            await context.Response.WriteAsJsonAsync(response);
+                        },
+                        OnForbidden = async context =>
+                        {
+                            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                            context.Response.ContentType = "application/json";
+
+                            ErrorResponse response = new ErrorResponse
+                            {
+                                StatusCode = StatusCodes.Status403Forbidden,
+                                Message = "Forbidden"
+                            };
+
+                            await context.Response.WriteAsJsonAsync(response);
+                        }
+                    };
                 });
             builder.Services.AddOpenApi();
             builder.Services.AddScoped<IAuctionService, AuctionService>();

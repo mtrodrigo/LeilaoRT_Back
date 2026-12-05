@@ -37,11 +37,12 @@ namespace LeilaoRT.Api.Controllers
                                 Message = "Item not found"
                             });
                     default:
-                        return BadRequest(new ErrorResponse 
-                            {
-                                StatusCode = StatusCodes.Status500InternalServerError,
-                                Message = "Unexpected error while creating the item cost."
-                            });
+                        return StatusCode(StatusCodes.Status500InternalServerError,
+                                  new ErrorResponse
+                                  {
+                                      StatusCode = StatusCodes.Status500InternalServerError,
+                                      Message = "Unexpected error while creating the item cost."
+                                  });
                 }
             }
 

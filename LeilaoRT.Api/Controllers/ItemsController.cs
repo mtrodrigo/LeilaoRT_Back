@@ -141,7 +141,7 @@ namespace LeilaoRT.Api.Controllers
                             new ErrorResponse
                             {
                                 Message = "Unexpected error while updating the item.",
-                                StatusCode = StatusCodes.Status400BadRequest
+                                StatusCode = StatusCodes.Status500InternalServerError
                             });
                 }
             }

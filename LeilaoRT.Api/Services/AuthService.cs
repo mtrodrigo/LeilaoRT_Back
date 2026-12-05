@@ -23,15 +23,16 @@ namespace LeilaoRT.Api.Services
 
         public async Task<RegisterResult> Register(RegisterRequest request)
         {
+            string normalizedEmail = EmailHelper.Normalize(request.Email);
             bool emailExists = await _context.Users
-                .AnyAsync(e => e.Email == request.Email);
+                .AnyAsync(e => e.Email == normalizedEmail);
             if (emailExists)
             {
                 return RegisterResult.CreateFailure(RegisterError.EmailAlreadyExists);
             }
 
             User user = new User(request.Name,
-                                 request.Email);
+                                 normalizedEmail);
 
             string passwordHash = _passwordHasher.HashPassword(user,request.Password);
             user.SetPasswordHash(passwordHash);
@@ -55,8 +56,9 @@ namespace LeilaoRT.Api.Services
 
         public async Task<LoginResult> Login(LoginRequest request)
         {
+            string normalizedEmail = EmailHelper.Normalize(request.Email);
             User? user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == request.Email);
+                .FirstOrDefaultAsync(u => u.Email == normalizedEmail);
                 
             if (user == null) return LoginResult.CreateFailure(LoginError.InvalidCredentials);
             
