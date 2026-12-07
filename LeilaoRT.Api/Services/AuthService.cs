@@ -64,7 +64,8 @@ namespace LeilaoRT.Api.Services
             
             PasswordVerificationResult verifyPassword = 
                 _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-            if (verifyPassword == PasswordVerificationResult.Failed) return LoginResult.CreateFailure(LoginError.InvalidCredentials);
+            if (verifyPassword == PasswordVerificationResult.Failed) 
+                return LoginResult.CreateFailure(LoginError.InvalidCredentials);
             
             return LoginResult.CreateSuccess(user);
         }

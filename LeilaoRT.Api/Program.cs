@@ -107,12 +107,15 @@ namespace LeilaoRT.Api
                     };
                 });
             builder.Services.AddOpenApi();
+            builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<IAuctionService, AuctionService>();
             builder.Services.AddScoped<IItemService, ItemService>();
             builder.Services.AddScoped<IItemCostService, ItemCostService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<ITemporaryPasswordGenerator, TemporaryPasswordGenerator>();
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")));

@@ -12,7 +12,8 @@ namespace LeilaoRT.Api.Mappers
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Role = user.Role.ToString()
+                Role = user.Role.ToString(),
+                MustChangePassword = user.MustChangePassword
             };
         }
     }
