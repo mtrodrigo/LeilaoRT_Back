@@ -152,6 +152,8 @@ namespace LeilaoRT.Api
 
             app.UseAuthentication();
 
+            app.UseMiddleware<MustChangePasswordMiddleware>();
+
             app.UseAuthorization();
 
             app.MapControllers();
