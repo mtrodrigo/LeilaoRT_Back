@@ -16,7 +16,7 @@ namespace LeilaoRT.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             
@@ -116,6 +116,7 @@ namespace LeilaoRT.Api
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddScoped<ITemporaryPasswordGenerator, TemporaryPasswordGenerator>();
+            builder.Services.AddScoped<AdminSeeder>();
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -139,6 +140,19 @@ namespace LeilaoRT.Api
 
             var app = builder.Build();
 
+            using (IServiceScope scope = app.Services.CreateScope())
+            {
+                AppDbContext dbContext =
+                    scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                await dbContext.Database.MigrateAsync();
+
+                AdminSeeder adminSeeder =
+                    scope.ServiceProvider.GetRequiredService<AdminSeeder>();
+
+                await adminSeeder.SeedAsync();
+            }
+
             app.UseMiddleware<ExceptionMiddleware>();
 
             if (app.Environment.IsDevelopment())
@@ -158,7 +172,7 @@ namespace LeilaoRT.Api
 
             app.MapControllers();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
